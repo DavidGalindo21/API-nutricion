@@ -2,7 +2,7 @@ import pool from "../db.js";
 
 export const getRecetas = async (req, res) => {
   try {
-    // 🔹 Recibe el tipo desde el query param (?tipo=Cena)
+    // Recibe el tipo desde el query param (?tipo=Cena)
     const tipo = req.query.tipo || "Cena";
     const userId = req.user?.id || 1; // usa tu ID del usuario autenticado
 
@@ -11,7 +11,22 @@ export const getRecetas = async (req, res) => {
       [tipo, userId]
     );
 
-    res.json(rows);
+    const [result] = await pool.query(
+  "SELECT CALORIAS, IMC FROM datos WHERE ID_USUARIO = ? ORDER BY ID DESC LIMIT 1",
+  [userId]
+);
+
+const [nombre] = await pool.query(
+  "SELECT NOMBRES FROM users WHERE ID = ?",
+  [userId]
+);
+
+console.log(`Calorías del usuario: ${result[0]?.CALORIAS || 'No disponible'}`);
+console.log(`IMC del usuario: ${result[0]?.IMC || 'No disponible'}`);
+
+
+res.json([rows, result[0]?.CALORIAS || 0, result[0]?.IMC || 0, nombre[0]?.NOMBRES || 'Usuario']);
+
   } catch (error) {
     console.error("❌ Error al obtener recetas:", error);
     res.status(500).json({ message: "Error al obtener recetas" });

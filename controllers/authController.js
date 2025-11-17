@@ -2,21 +2,21 @@ import pool from "../db.js";
 import jwt from "jsonwebtoken";
 
 export const register = async (req, res) => {
-  const { username, telefono, correo, password } = req.body;
-  if (!username || !password)
+  const { nombres, apellidos, telefono, correo, password } = req.body;
+  if (!nombres || !apellidos || !telefono || !correo || !password)
     return res.status(400).json({ message: "Faltan datos" });
 
   try {
     const [existing] = await pool.query(
-      "SELECT * FROM users WHERE USERNAME = ?",
-      [username]
+      "SELECT * FROM users WHERE CORREO = ?",
+      [correo]
     );
     if (existing.length > 0)
       return res.status(400).json({ message: "El usuario ya existe" });
 
     await pool.query(
-      "INSERT INTO users (USERNAME, TELEFONO, CORREO, PASS) VALUES (?, ?, ?, ?)",
-      [username, telefono, correo, password]
+      "INSERT INTO users (NOMBRES, APELLIDOS, TELEFONO, CORREO, PASS) VALUES (?, ?, ?, ?, ?)",
+      [nombres, apellidos, telefono, correo, password]
     );
     res.json({ message: "Usuario registrado correctamente" });
   } catch (err) {
@@ -25,13 +25,13 @@ export const register = async (req, res) => {
 };
 
 export const login = async (req, res) => {
-  const { username, password } = req.body;
-  if (!username || !password)
+  const { correo, password } = req.body;
+  if (!correo || !password)
     return res.status(400).json({ message: "Faltan datos" });
 
   try {
-    const [rows] = await pool.query("SELECT * FROM users WHERE USERNAME = ?", [
-      username,
+    const [rows] = await pool.query("SELECT * FROM users WHERE CORREO = ?", [
+      correo,
     ]);
     if (rows.length === 0)
       return res.status(404).json({ message: "Usuario no encontrado" });
@@ -41,10 +41,11 @@ export const login = async (req, res) => {
       return res.status(401).json({ message: "Contraseña incorrecta" });
 
     const token = jwt.sign(
-      { id: user.ID, username: user.USERNAME },
+      { id: user.ID, correo: user.CORREO },
       process.env.JWT_SECRET,
       { expiresIn: "1h" }
     );
+    console.log(token)
     res.json({ message: "Login exitoso", token });
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -58,8 +59,8 @@ export const getDatos = async (req, res) => {
 
   try {
     const [datos] = await pool.query(
-      "SELECT DATOS FROM users WHERE USERNAME = ?",
-      [req.user.username]
+      "SELECT DATOS FROM users WHERE CORREO = ?",
+      [req.user.correo]
     );
     
     if (datos.length === 0) {
@@ -72,14 +73,16 @@ export const getDatos = async (req, res) => {
     
     // Verificar el valor de DATOS
     if (datosUser === 'no' || datosUser === null) {
+      console.log("🔹 El usuario no tiene datos registrados.");
       return res.json({ 
         message: "Usuario sin datos registrados", 
-        datos: datosUser
+        datos: "no"
       });
     } else if (datosUser === 'si') {
+      console.log("🔹 El usuario tiene datos registrados.");
       return res.json({ 
         message: "Usuario con datos registrados", 
-        datos: datosUser
+        datos: "si"
       });
     }
 

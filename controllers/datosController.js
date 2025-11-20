@@ -54,6 +54,8 @@ export const registerDatos = async (req, res) => {
       ]
     );
 
+    await pool.query(`UPDATE users SET DATOS = 'si' WHERE ID = ?`, [userId]);
+
     // ✔ TIPOS INCLUYENDO SNACKS
     const tipos = ["breakfast", "lunch", "dinner", "snack"];
 

@@ -12,7 +12,7 @@ export const register = async (req, res) => {
       [correo]
     );
     if (existing.length > 0)
-      return res.status(400).json({ message: "El usuario ya existe" });
+      return res.status(400).json({ titulo: "Error",message: "Este correo ya está registrado, intenta con uno nuevo.", icon: "warning" });
 
     await pool.query(
       "INSERT INTO users (NOMBRES, APELLIDOS, TELEFONO, CORREO, PASS) VALUES (?, ?, ?, ?, ?)",

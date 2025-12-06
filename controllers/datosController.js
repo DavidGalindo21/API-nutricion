@@ -23,7 +23,6 @@ export const registerDatos = async (req, res) => {
       estatura == null ||
       peso == null ||
       !dieta ||
-      !excluirAlimento ||
       imc == null
     ) {
       return res.status(400).json({ message: "Faltan datos obligatorios" });
@@ -165,7 +164,6 @@ export const actualizarDatos = async (req, res) => {
       estatura == null ||
       peso == null ||
       !dieta ||
-      !excluirAlimento ||
       imc == null
     ) {
       return res.status(400).json({ message: "Faltan datos obligatorios" });
